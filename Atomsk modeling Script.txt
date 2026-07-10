@@ -1,0 +1,96 @@
+
+重合位置点阵构建5,10,15,20,25,30,35,40,45晶界：
+
+
+5.00914360074115
+9.94871467398553
+15.0273821849597
+20.0040320821327
+24.9783455852203
+29.9490835600262
+35.0372172308306
+39.9813168665423
+45.0308527829598
+
+
+atomsk Cu_unitcell.xsf -rotate y 5.00914360074115 -orthogonal-cell -duplicate 1 1 1 Cu_right5.xsf
+atomsk Cu_right5.xsf -cut above 500 x -cut below 262 z -cut above 762 z -cell set 500 H1 -cell set 500 H3 -center com -duplicate 1 3 1 Cu_tilt5.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt5.xsf Cu_final5.xsf
+atomsk Cu_tilt5.xsf -select in box -1 -1 -1 501 14 501 -rotate com x 180 Cu_tilt5i.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt5i.xsf Cu_final5i.xsf
+
+atomsk Cu_unitcell.xsf -rotate y 9.94871467398553 -orthogonal-cell Cu_right10.xsf
+atomsk Cu_unitcell.xsf -rotate y 15.0273821849597 -orthogonal-cell Cu_right15.xsf
+atomsk Cu_unitcell.xsf -rotate y 20.0040320821327 -orthogonal-cell Cu_right20.xsf
+atomsk Cu_unitcell.xsf -rotate y 24.9783455852203 -orthogonal-cell Cu_right25.xsf
+atomsk Cu_unitcell.xsf -rotate y 29.9490835600262 -orthogonal-cell Cu_right30.xsf
+atomsk Cu_unitcell.xsf -rotate y 35.0372172308306 -orthogonal-cell Cu_right35.xsf
+atomsk Cu_unitcell.xsf -rotate y 39.9813168665423 -orthogonal-cell Cu_right40.xsf
+atomsk Cu_unitcell.xsf -rotate y 45.0308527829598 -orthogonal-cell Cu_right45.xsf
+
+
+atomsk Cu_right10.xsf -cut above 500 x -cut below 256 z -cut above 756 z -cell set 500 H1 -cell set 500 H3 -center com -duplicate 1 3 1 Cu_tilt10.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt10.xsf Cu_final10.xsf
+atomsk Cu_tilt10.xsf -select in box -1 -1 -1 501 14 501 -rotate com x 180 Cu_tilt10i.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt10i.xsf Cu_final10i.xsf
+
+atomsk Cu_right15.xsf -duplicate 3 1 1 -cut above 500 x -cut below 346 z -cut above 846 z -cell set 500 H1 -cell set 500 H3 -center com -duplicate 1 3 1 Cu_tilt15.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt15.xsf Cu_final15.xsf
+atomsk Cu_tilt15.xsf -select in box -1 -1 -1 501 14 501 -rotate com x 180 Cu_tilt15i.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt15i.xsf Cu_final15i.xsf
+
+atomsk Cu_right20.xsf -cut above 500 x -cut below 273 z -cut above 773 z -cell set 500 H1 -cell set 500 H3 -center com -duplicate 1 3 1 Cu_tilt20.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt20.xsf Cu_final20.xsf
+atomsk Cu_tilt20.xsf -select in box -1 -1 -1 501 14 501 -rotate com x 180 Cu_tilt20i.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt20i.xsf Cu_final20i.xsf
+
+atomsk Cu_right25.xsf -duplicate 2 1 1 -cut above 500 x -cut below 313 z -cut above 813 z -cell set 500 H1 -cell set 500 H3 -center com -duplicate 1 3 1 Cu_tilt25.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt25.xsf Cu_final25.xsf
+atomsk Cu_tilt25.xsf -select in box -1 -1 -1 501 14 501 -rotate com x 180 Cu_tilt25i.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt25i.xsf Cu_final25i.xsf
+
+atomsk Cu_right30.xsf -duplicate 10 1 1 -cut below 198 z -cut above 698 z -cell set 500 H1 -cell set 500 H3 -center com -duplicate 1 3 1 Cu_tilt30.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt30.xsf Cu_final30.xsf
+atomsk Cu_tilt30.xsf -select in box -1 -1 -1 501 14 501 -rotate com x 180 Cu_tilt30i.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt30i.xsf Cu_final30i.xsf
+
+atomsk Cu_right35.xsf -cut above 500 x -cut below 251 z -cut above 752 z -cell set 500 H1 -cell set 500 H3 -center com -duplicate 1 3 1 Cu_tilt35.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt35.xsf Cu_final35.xsf
+atomsk Cu_tilt35.xsf -select in box -1 -1 -1 501 14 501 -rotate com x 180 Cu_tilt35i.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt35i.xsf Cu_final35i.xsf
+
+atomsk Cu_right40.xsf -duplicate 2 1 2 -cut above 500 x -cut below 52 z -cut above 552 z -cell set 500 H1 -cell set 500 H3 -center com -duplicate 1 3 1 Cu_tilt40.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt40.xsf Cu_final40.xsf
+atomsk Cu_tilt40.xsf -select in box -1 -1 -1 501 14 501 -rotate com x 180 Cu_tilt40i.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt40i.xsf Cu_final40i.xsf
+
+atomsk Cu_right45.xsf -duplicate 2 1 1 -cut above 500 x -cut below 73 z -cut above 573 z -cell set 500 H1 -cell set 500 H3 -center com -duplicate 1 3 1 Cu_tilt45.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt45.xsf Cu_final45.xsf
+atomsk Cu_tilt45.xsf -select in box -1 -1 -1 501 14 501 -rotate com x 180 Cu_tilt45i.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_tilt45i.xsf Cu_final45i.xsf
+
+
+atomsk Cu_final5i.xsf lmp
+atomsk Cu_final10i.xsf lmp
+atomsk Cu_final15i.xsf lmp
+atomsk Cu_final20i.xsf lmp
+atomsk Cu_final25i.xsf lmp
+atomsk Cu_final30i.xsf lmp
+atomsk Cu_final35i.xsf lmp
+atomsk Cu_final40i.xsf lmp
+atomsk Cu_final45i.xsf lmp
+
+atomsk Cu_final5.xsf lmp
+atomsk Cu_final10.xsf lmp
+atomsk Cu_final15.xsf lmp
+atomsk Cu_final20.xsf lmp
+atomsk Cu_final25.xsf lmp
+atomsk Cu_final30.xsf lmp
+atomsk Cu_final35.xsf lmp
+atomsk Cu_final40.xsf lmp
+atomsk Cu_final45.xsf lmp
+
+
+atomsk Cu_unitcell.xsf -duplicate 196 3 80 Cu_right0.xsf
+atomsk --merge X 2 Cu_4edge.xsf Cu_right0.xsf Cu_final0.xsf
+atomsk Cu_final0.xsf lmp
