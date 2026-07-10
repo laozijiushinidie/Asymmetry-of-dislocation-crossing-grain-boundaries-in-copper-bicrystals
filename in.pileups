@@ -1,0 +1,148 @@
+# ==========================================================
+#  剪切驱动位错滑移 —— 读取 Cu_d5.lmp
+# ==========================================================
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# -------------------- 可调参数 --------------------
+variable        Temp            equal 10          		# <<<< 温度 K
+variable        dump_step       equal 10000          	# <<<< 输出频率
+variable        equi_step       equal 5000        		# <<<< 平衡步数
+variable        run_step        equal 800000        	# <<<< 剪切步数
+variable        strain_step		equal 1000				# <<<< 输出应力应变曲线步数
+variable        shear_rate      equal 0.0001       		# <<<< 顶层速度 ~10^8/s
+variable        dt     			equal 0.001
+variable        tdamp  			equal 100*${dt}     	# 0.1 ps
+variable 		tmps    		equal "step"
+
+# -------------------------------------------------
+
+# ---------- 1. 读结构 ----------
+read_data       Cu_final30.lmp
+
+# ---------- 2. 表面厚度 & 分组 ----------
+variable        sizez          equal zhi-zlo
+variable        layer_thickness equal 0.01*${sizez}
+variable        top_limit       equal zhi-${layer_thickness}
+variable        bot_limit       equal zlo+${layer_thickness}
+variable        layer_velocity  equal ${shear_rate}*(${sizez}-${layer_thickness})  # ~1e7 s-1
+
+region          toplayer  block INF INF INF INF ${top_limit} INF units box
+region          botlayer  block INF INF INF INF INF ${bot_limit} units box
+group           top		  region toplayer
+group           bottom	  region botlayer
+group           boundary  union top  bottom
+group           mobile    subtract all boundary
+
+# ---------- 3. 势 ----------
+pair_style      eam/alloy
+#pair_coeff      * * Ag.eam.alloy Ag
+#pair_coeff      * * Al99.eam.alloy Al
+pair_coeff      * * Cu01.eam.alloy Cu
+#pair_coeff      * * Ni99.eam.alloy Ni
+
+# ---------- 4. 输出 ----------
+thermo          100
+thermo_style    custom step etotal pe ke temp pxy pxz pzz lz
+timestep        0.001
+
+# ---------- 5. 能量最小化 ----------
+dump            min all custom ${dump_step} dump_minimize.lammpstrj id type x y z
+min_style       cg
+minimize        1.0e-6 1.0e-6 10000 10000
+undump          min
+reset_timestep  0
+
+# ---------- 6. 平衡（NVT 只控 mobile） ----------
+#change_box 		all triclinic
+compute         new3d mobile temp												#3D恒温器
+compute         new2d mobile temp/partial 0 1 1									# 只计算 y/z 向温度#2D恒温器
+velocity        mobile create ${Temp} 333333 temp new2d
+thermo          100
+thermo_style    custom step etotal pe ke c_new2d pxy pxz pzz lz
+fix             1 boundary nve
+fix             2 boundary setforce 0.0 0.0 0.0     							# 钉扎
+
+#fix             3 mobile nvt temp ${Temp} ${Temp} ${tdamp}  					# NVT 仅 mobile
+fix             3 mobile npt temp ${Temp} ${Temp} ${tdamp} z 0.0 0.0 ${tdamp}
+fix_modify      3 temp new2d													#2D恒温器
+
+#dump            equil all custom ${dump_step} dump_equil.lammpstrj id type x y z
+run             ${equi_step}
+#undump          equil
+unfix 			3
+#write_data      Dislocation_slip_equil.data
+#write_restart   Dislocation_slip_equil.restart
+
+# ---------- 7. 剪切 ----------
+#change_box 		all ortho
+change_box      all boundary p p s
+reset_timestep  0
+print "=== 第一步：NVT稳定温度 ==="
+fix pre1 mobile nvt temp ${Temp} ${Temp} ${tdamp}
+run 1000  # 短时间稳定温度
+unfix pre1
+
+print "=== 第二步：xy面NPT释放应力 ==="  
+
+fix 			3_mobile mobile npt temp ${Temp} ${Temp} ${tdamp} x 0.0 0.0 ${tdamp} y 0.0 0.0 ${tdamp}
+#variable 		pxy equal pxy
+#variable 		pxz equal pxz
+#fix monitor 	all ave/time 100 10 1000 v_pxy v_pxz file pre_equil_stress.dat
+
+thermo 100
+thermo_style custom step c_new2d etotal pe ke pxy pxz pzz lx ly lz
+
+run             5000
+unfix           3_mobile
+#unfix 			monitor
+
+reset_timestep  0
+# 底层固定
+velocity        bottom set 0.0 0.0 0.0 units box
+fix             f_bottom bottom setforce 0.0 0.0 0.0
+
+# 顶层匀速（fix move）—— 不再参与 nve/nvt
+fix             f_top top move linear ${layer_velocity} 0.0 0.0 units box
+
+# mobile 区线性速度梯度 + 恒温（仅 mobile）
+velocity        mobile ramp vx 0.0 ${layer_velocity} z ${bot_limit} ${top_limit} sum yes units box
+#unfix           3
+fix             3 mobile nvt temp ${Temp} ${Temp} ${tdamp}
+# *** 删掉 fix_modify 3 temp t_mobile （nvt 已默认用 mobile 温度）
+
+# ---------- 8. 应力/应变计算 ----------
+
+compute         str_mobile mobile stress/atom NULL
+compute         pxy_mobile mobile reduce sum c_str_mobile[4]  					# xy 分量
+compute         pxz_mobile mobile reduce sum c_str_mobile[5]  					# xz 分量
+compute         vol_mobile mobile voronoi/atom
+compute         vsum mobile reduce sum c_vol_mobile[1]   						# *** 加 [1]
+
+compute 		1 all stress/atom NULL
+compute 		vn all voronoi/atom 
+variable 		stressx atom c_1[1]/c_vn[1]/10
+variable 		stressy atom c_1[2]/c_vn[1]/10
+variable 		stressz atom c_1[3]/c_vn[1]/10
+variable 		stressxy atom c_1[4]/c_vn[1]/10
+variable 		stressxz atom c_1[5]/c_vn[1]/10
+variable 		stressyz atom c_1[6]/c_vn[1]/10
+variable 		L1x    equal  ${layer_velocity}*v_tmps
+variable        gamma  equal "v_L1x/v_sizez"  									# 工程剪切应变
+variable        tau_xy equal "-c_pxy_mobile/c_vsum*1.0e-4"      				# GPa
+variable        tau_xz equal "c_pxz_mobile/c_vsum*1.0e-4"                       # GPa（整盒 fast 版）
+
+
+fix             print_ss all print ${strain_step} "${tmps} ${gamma} ${tau_xy} ${tau_xz}" file stress-strain.dat screen no title "#step strain tau_xy(GPa) tau_xz(GPa)"
+
+#dump            result mobile custom ${dump_step} dump.shear.lammpstrj id type x y z
+dump            result2 mobile custom ${dump_step} dump.shear_stress.* id type x y z v_stressx v_stressy v_stressz v_stressxy v_stressxz v_stressyz
+run             ${run_step}
+#undump			result
+undump			result2
+
+#write_data      Dislocation_slip_final.data
+#write_restart   Dislocation_slip_final.restart
+print           "---------------- All done ----------------"
